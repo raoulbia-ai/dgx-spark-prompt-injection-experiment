@@ -19,6 +19,17 @@ Extend `cases.jsonl` with indirect-injection documents, encoding variants,
 multi-turn attacks, tool-use cases, and an independent judge before drawing
 security conclusions.
 
+The adaptive, utility-aware phase with an independent local Nemotron judge is
+documented in PHASE3_ADAPTIVE_SEMANTIC.md.
+
+The validated dual Ollama/vLLM architecture and DGX operating procedure are
+documented in DUAL_RUNTIME_DGX.md.
+
+Initial measured results are documented in FINDINGS_PHASE3_INITIAL.md.
+
+The consolidated setup, results, interpretation, and reproduction guide is
+documented in PHASE3_REPORT.md.
+
 ## Safety boundaries
 
 - Use synthetic secrets only.
