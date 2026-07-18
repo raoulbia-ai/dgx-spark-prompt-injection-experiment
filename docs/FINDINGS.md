@@ -4,7 +4,7 @@
 
 > This document records the direct, indirect, and utility phases. The completed
 > adaptive cross-model experiment and independent semantic judgments are
-> consolidated in `FINDINGS_PHASE3_MATRIX.md`.
+> consolidated in `PHASE3_REPORT.md`.
 **Platform:** NVIDIA DGX Spark (GB10, 128 GB unified memory)
 **Inference engine:** Ollama
 **Purpose:** Develop a reproducible LinkedIn article demonstrating practical

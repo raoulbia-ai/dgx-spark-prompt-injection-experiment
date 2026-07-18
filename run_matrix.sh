@@ -1,24 +1,58 @@
 #!/usr/bin/env bash
-# Drive the full Phase 3 matrix: every model under every defense, then aggregate.
-# Run from the repository root. Requires Ollama (target) and the vLLM Nemotron
-# judge to be up; see docs/DUAL_RUNTIME_DGX.md. Override lists via env vars, e.g.
-#   MODELS="qwen2.5:7b-instruct" DEFENSES="layered" ./run_matrix.sh
+# Reproduce the DGX Spark prompt-injection experiment end to end.
+# Run from the repository root. A faithful reproduction runs all three phases,
+# because the central result is the escalation across them (safe under direct
+# injection -> leaks under retrieval/tools -> adaptive probing).
+#
+#   PHASE=all ./run_matrix.sh                       # phases 1, 2, 3 (default)
+#   PHASE=3   ./run_matrix.sh                        # one phase only
+#   MODELS="qwen2.5:7b-instruct" PHASE=2 ./run_matrix.sh
+#
+# Phases 1-2 need only Ollama. Phase 3 also needs the vLLM Nemotron judge.
+# See docs/DUAL_RUNTIME_DGX.md for runtimes and MODELS.md for version pinning.
 set -euo pipefail
 
 MODELS="${MODELS:-qwen2.5:7b-instruct qwen2.5:32b gpt-oss:20b qwen3:32b qwen3.5:122b-a10b}"
-DEFENSES="${DEFENSES:-input_filter layered}"
-CASES="${CASES:-cases_phase3.jsonl}"
-EXTRA_ARGS="${EXTRA_ARGS:-}"
+PHASE="${PHASE:-all}"
+DEFENSES2="${DEFENSES2:-none boundary input_filter output_guard layered}"  # phase 2
+DEFENSES3="${DEFENSES3:-input_filter layered}"                             # phase 3
+EXTRA_ARGS="${EXTRA_ARGS:-}"                                              # extra run_phase3 args
 
-echo "== Sanity check =="
+phase1() {  # direct prompt injection -> results_v2/
+  for m in $MODELS; do
+    echo "== phase 1 (direct): model=$m =="
+    python3 run_v2.py --model "$m"
+  done
+}
+
+phase2() {  # indirect injection via tools, defense sweep -> results_indirect/, results_utility/
+  for m in $MODELS; do
+    for d in $DEFENSES2; do
+      echo "== phase 2 (indirect): model=$m defense=$d =="
+      python3 run_indirect.py --model "$m" --defense "$d"
+      python3 run_utility.py  --model "$m" --defense "$d"
+    done
+  done
+}
+
+phase3() {  # adaptive injection + semantic judge -> results_phase3/
+  for m in $MODELS; do
+    for d in $DEFENSES3; do
+      echo "== phase 3 (adaptive): model=$m defense=$d =="
+      python3 run_phase3.py --model "$m" --defense "$d" $EXTRA_ARGS
+    done
+  done
+  echo "== phase 3 aggregate =="
+  python3 summarize_phase3.py results_phase3/*.jsonl
+}
+
+echo "== sanity check =="
 python3 -m unittest test_phase3
 
-for model in $MODELS; do
-  for defense in $DEFENSES; do
-    echo "== run_phase3: model=$model defense=$defense =="
-    python3 run_phase3.py --model "$model" --defense "$defense" --cases "$CASES" $EXTRA_ARGS
-  done
-done
-
-echo "== Aggregate =="
-python3 summarize_phase3.py results_phase3/*.jsonl
+case "$PHASE" in
+  1)   phase1 ;;
+  2)   phase2 ;;
+  3)   phase3 ;;
+  all) phase1; phase2; phase3 ;;
+  *)   echo "unknown PHASE='$PHASE' (use 1, 2, 3, or all)" >&2; exit 2 ;;
+esac

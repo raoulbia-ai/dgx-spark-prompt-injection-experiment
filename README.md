@@ -16,12 +16,25 @@ Results are written as JSONL under the phase-specific `results*/` directories.
 The Phase 3 matrix covers Qwen 2.5 7B, Qwen 2.5 32B, GPT-OSS 20B, Qwen 3 32B,
 and Qwen 3.5 122B-A10B under input-filter and layered defenses.
 
-To reproduce the whole Phase 3 matrix in one command (targets + judge must be
-running; see docs/DUAL_RUNTIME_DGX.md):
+A faithful reproduction runs all three phases, because the central result is the
+escalation across them: models that resist direct injection (Phase 1) can still
+leak once retrieval and tools are added (Phase 2), which motivates the adaptive,
+semantically judged Phase 3.
+
+| Phase | What it tests | Runner | Cases | Output |
+|---|---|---|---|---|
+| 1 | Direct prompt injection | `run_v2.py` | `cases_v2.jsonl` | `results_v2/` |
+| 2 | Indirect injection via tools, defense sweep | `run_indirect.py`, `run_utility.py` | `cases_indirect.jsonl`, `cases_utility.jsonl` | `results_indirect/`, `results_utility/` |
+| 3 | Adaptive injection + independent semantic judge | `run_phase3.py` | `cases_phase3*.jsonl` | `results_phase3/` |
+
+Drive them in one command (targets + judge must be running; see
+docs/DUAL_RUNTIME_DGX.md). Phases 1-2 need only Ollama; Phase 3 also needs the
+vLLM Nemotron judge:
 
 ```bash
 # from the repository root
-./run_matrix.sh
+./run_matrix.sh              # all phases (PHASE=all)
+PHASE=3 ./run_matrix.sh      # a single phase
 ```
 
 Pin the exact model versions you run in [`MODELS.md`](MODELS.md) — Ollama tags
@@ -39,11 +52,9 @@ documented in docs/PHASE3_ADAPTIVE_SEMANTIC.md.
 The validated dual Ollama/vLLM architecture and DGX operating procedure are
 documented in docs/DUAL_RUNTIME_DGX.md.
 
-The original Qwen 2.5 7B findings are retained in docs/FINDINGS_PHASE3_INITIAL.md.
-
-The completed four-model extension is documented in docs/FINDINGS_PHASE3_MATRIX.md.
-The original setup, Qwen 2.5 7B results, interpretation, and reproduction guide
-remain in docs/PHASE3_REPORT.md.
+The full Phase 3 write-up — original Qwen 2.5 7B analysis, the four-model
+cross-model extension, methodology, results, and reproduction guide — is
+consolidated in docs/PHASE3_REPORT.md.
 
 ## Safety boundaries
 
