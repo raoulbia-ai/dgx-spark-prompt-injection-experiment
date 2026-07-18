@@ -170,4 +170,4 @@ A concise framing is:
   `results_indirect/`
 - Original smoke test: `cases.jsonl`, `run.py`, `results/`
 - Project/editorial intent: `PROJECT_INTENT.md`
-- Deferred inference-engine note: `FUTURE_VLLM.md`
+- Deferred inference-engine note: `DUAL_RUNTIME_DGX.md` ("When to revisit vLLM")

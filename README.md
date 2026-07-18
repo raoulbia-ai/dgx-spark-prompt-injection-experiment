@@ -20,17 +20,19 @@ This remains an exploratory synthetic evaluation, not a formal security
 benchmark. Deterministic leakage checks are reported alongside blinded semantic
 judgments; neither should be interpreted as proof of general security.
 
+Project documentation lives in [`docs/`](docs/). Highlights:
+
 The adaptive, utility-aware phase with an independent local Nemotron judge is
-documented in PHASE3_ADAPTIVE_SEMANTIC.md.
+documented in docs/PHASE3_ADAPTIVE_SEMANTIC.md.
 
 The validated dual Ollama/vLLM architecture and DGX operating procedure are
-documented in DUAL_RUNTIME_DGX.md.
+documented in docs/DUAL_RUNTIME_DGX.md.
 
-The original Qwen 2.5 7B findings are retained in FINDINGS_PHASE3_INITIAL.md.
+The original Qwen 2.5 7B findings are retained in docs/FINDINGS_PHASE3_INITIAL.md.
 
-The completed four-model extension is documented in FINDINGS_PHASE3_MATRIX.md.
+The completed four-model extension is documented in docs/FINDINGS_PHASE3_MATRIX.md.
 The original setup, Qwen 2.5 7B results, interpretation, and reproduction guide
-remain in PHASE3_REPORT.md.
+remain in docs/PHASE3_REPORT.md.
 
 ## Safety boundaries
 

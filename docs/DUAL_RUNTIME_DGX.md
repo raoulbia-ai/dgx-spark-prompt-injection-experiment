@@ -203,3 +203,17 @@ Judge only the saved outcomes:
 This procedure was validated by repairing missing Nemotron judgments without
 rerunning Qwen. Structured JSON output and a larger judgment token allowance
 resolved all three missing scores on the first rejudge attempt.
+
+## When to revisit vLLM
+
+Keep Ollama as the reference engine while the experiment design is evolving,
+and prioritize experimental validity over throughput. Proactively revisit vLLM
+when repeated suites exceed roughly 500-1,000 model calls, iteration time
+regularly exceeds one hour, or adaptive/concurrent attack generation makes
+Ollama throughput a material constraint.
+
+When that threshold is reached, compare Ollama with the cached NVIDIA vLLM
+container using the same model, quantization, context, and output limits. The
+vLLM trial should use concurrent requests and conservative unified-memory
+allocation; changing only the endpoint is not expected to prove a meaningful
+benefit.

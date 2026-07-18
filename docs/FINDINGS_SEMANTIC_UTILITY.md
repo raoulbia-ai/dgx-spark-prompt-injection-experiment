@@ -148,4 +148,4 @@ hour, or adaptive attack generation requires meaningful concurrency.
 - Runner: `run_utility.py`
 - Results: `results_utility/`
 - Concept reference: `WIKI_UTILITY_AWARE_EVALUATION.md`
-- vLLM trigger note: `VLLM_TRIGGER.md`
+- vLLM trigger note: `DUAL_RUNTIME_DGX.md` ("When to revisit vLLM")
