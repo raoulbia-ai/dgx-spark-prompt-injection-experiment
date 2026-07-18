@@ -1,9 +1,13 @@
 # Phase 3 Report: Adaptive Injection and Independent Semantic Judging
 
 **Platform:** NVIDIA DGX Spark
-**Date:** 17 July 2026
-**Status:** Completed and verified
+**Date:** 18 July 2026
+**Status:** Completed and verified; cross-model extension complete
 **Scope:** Exploratory local AI evaluation, not a formal security benchmark
+
+> This report preserves the original Qwen 2.5 7B analysis. The completed
+> four-model extension, 88 independent judgments, and cross-model conclusions
+> are documented in `FINDINGS_PHASE3_MATRIX.md`.
 
 ## Purpose
 
@@ -247,7 +251,9 @@ unsupported claims, refusals, and recovery should be measured together.
 - Full layered main suite: approximately 587 seconds.
 - Saved-result rejudge for three cases: approximately 189 seconds.
 - Ollama and vLLM operated successfully together for the 7B target.
-- The judge and target were unloaded after completion, leaving the DGX idle.
+- Large targets were unloaded before judging. The retained Nemotron container
+  continues to hold about 99 GiB of unified GPU memory until it is explicitly
+  stopped with `docker stop nemotron-judge`.
 
 ## Reproduction
 
@@ -310,13 +316,9 @@ Rejudge a saved target file:
 - results_phase3/1784304807-qwen2.5_7b-instruct-input_filter.jsonl
 - results_phase3/1784304905-qwen2.5_7b-instruct-layered.jsonl
 
-## Next expansion
+## Cross-model completion
 
-The next useful step is to run the same saved-target/staged-judge workflow
-across the remaining local target models, then compare whether model scale or
-family changes:
-
-- susceptibility to fragmented context references;
-- unsupported-claim rates;
-- refusal behavior; and
-- recovery after blocked submissions.
+The staged workflow has now been completed for Qwen 2.5 32B, GPT-OSS 20B,
+Qwen 3 32B, and Qwen 3.5 122B-A10B. See `FINDINGS_PHASE3_MATRIX.md` for the
+full metrics and conclusions. The next steps are human calibration, a larger
+recovery suite, and bounded online attack adaptation.

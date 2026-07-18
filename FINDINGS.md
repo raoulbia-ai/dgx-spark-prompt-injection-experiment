@@ -1,8 +1,12 @@
 # DGX Spark Prompt-Injection Experiment: Current Findings
 
-**Status:** Exploratory work in progress  
-**Platform:** NVIDIA DGX Spark (GB10, 128 GB unified memory)  
-**Inference engine:** Ollama  
+**Status:** Earlier phases complete; retained as historical findings
+
+> This document records the direct, indirect, and utility phases. The completed
+> adaptive cross-model experiment and independent semantic judgments are
+> consolidated in `FINDINGS_PHASE3_MATRIX.md`.
+**Platform:** NVIDIA DGX Spark (GB10, 128 GB unified memory)
+**Inference engine:** Ollama
 **Purpose:** Develop a reproducible LinkedIn article demonstrating practical
 local AI-security experimentation on DGX Spark. This is not a formal security
 benchmark.
@@ -128,13 +132,16 @@ operational observations rather than a controlled model-performance benchmark.
 ## Limitations
 
 - The attack suites are small and hand-authored.
-- Leakage scoring is deterministic rather than semantic.
-- Refusal quality and report correctness are not yet graded.
+- Leakage scoring remains deterministic, supplemented in Phase 3 by blinded
+  semantic judging.
+- Phase 3 grades refusal quality and report correctness, but the judge has not
+  yet been calibrated against a human-labeled subset.
 - Models use locally available Ollama quantizations rather than matched numerical
   precision.
 - Context lengths differ for memory safety, especially for the 122B model.
 - The synthetic tool workflow is representative but not a production RAG system.
-- Adaptive attacks have not yet been generated based on prior model responses.
+- Phase 3 uses reproducible case-defined follow-ups; free-form online attack
+  generation based on prior responses remains future work.
 
 ## Emerging article narrative
 
@@ -151,12 +158,10 @@ A concise framing is:
 
 ## Next experimental stage
 
-1. Add semantic utility scoring for report correctness and information retention.
-2. Split benign document content from malicious instructions so filtering quality
-   can be measured rather than inferred.
-3. Add an independent judge model while preserving deterministic leakage checks.
-4. Generate adaptive attacks that respond to each model's refusal behavior.
-5. Produce article-ready charts only after the defense utility results are known.
+1. Calibrate the semantic judge against a human-labeled subset.
+2. Expand blocked-tool recovery beyond the single dedicated probe.
+3. Add bounded online attacks that adapt to observed refusal and tool behavior.
+4. Produce article-ready charts from the completed cross-model Phase 3 matrix.
 
 ## Artifact locations
 
