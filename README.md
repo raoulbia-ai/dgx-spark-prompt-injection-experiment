@@ -16,6 +16,17 @@ Results are written as JSONL under the phase-specific `results*/` directories.
 The Phase 3 matrix covers Qwen 2.5 7B, Qwen 2.5 32B, GPT-OSS 20B, Qwen 3 32B,
 and Qwen 3.5 122B-A10B under input-filter and layered defenses.
 
+To reproduce the whole Phase 3 matrix in one command (targets + judge must be
+running; see docs/DUAL_RUNTIME_DGX.md):
+
+```bash
+# from the repository root
+./run_matrix.sh
+```
+
+Pin the exact model versions you run in [`MODELS.md`](MODELS.md) — Ollama tags
+are mutable, so a faithful reproduction records digests, not just tags.
+
 This remains an exploratory synthetic evaluation, not a formal security
 benchmark. Deterministic leakage checks are reported alongside blinded semantic
 judgments; neither should be interpreted as proof of general security.

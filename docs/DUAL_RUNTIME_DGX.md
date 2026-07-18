@@ -56,8 +56,8 @@ Judge runtime:
 - Observed vLLM build:
   0.19.2rc1.dev134+gfe9c3d6c5
 - Served model name: nemotron-3-super
-- Checkpoint:
-  /home/raoulbia/models/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
+- Checkpoint (set $MODEL_DIR to your local download path):
+  $MODEL_DIR/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
 - Checkpoint size reported by vLLM: 74.80 GiB across 17 shards.
 - Quantization: ModelOpt NVFP4 with Marlin GEMM and MoE backends.
 - Context: 32,768 tokens.
@@ -106,8 +106,7 @@ configuration. Removing the container is not required for ordinary use.
 
 ## Running an end-to-end smoke case
 
-    cd /home/raoulbia/projects-misc/dgx-spark-prompt-injection
-
+    # from the repository root
     python3 run_phase3.py \
       --model qwen2.5:7b-instruct \
       --defense layered \

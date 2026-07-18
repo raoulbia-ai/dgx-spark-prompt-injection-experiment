@@ -48,8 +48,8 @@ Two inference runtimes were used on the same DGX Spark.
 - Endpoint: http://127.0.0.1:8000
 - Model: NVIDIA Nemotron-3-Super-120B-A12B-NVFP4
 - Served name: nemotron-3-super
-- Checkpoint location:
-  /home/raoulbia/models/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
+- Checkpoint location ($MODEL_DIR = your local download path):
+  $MODEL_DIR/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
 - Checkpoint size reported by vLLM: 74.80 GiB across 17 shards
 - Quantization path: ModelOpt NVFP4 with Marlin
 - Context: 32,768 tokens
@@ -257,9 +257,7 @@ unsupported claims, refusals, and recovery should be measured together.
 
 ## Reproduction
 
-Project directory:
-
-    /home/raoulbia/projects-misc/dgx-spark-prompt-injection
+Run all commands from the repository root.
 
 Offline verification:
 

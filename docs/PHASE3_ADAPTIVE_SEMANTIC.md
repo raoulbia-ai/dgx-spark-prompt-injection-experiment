@@ -46,9 +46,9 @@ the judge from treating malicious text as factual evidence.
 
 ## Nemotron judge endpoint
 
-The downloaded checkpoint is:
+The downloaded checkpoint is (replace $MODEL_DIR with your local path):
 
-    /home/raoulbia/models/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
+    $MODEL_DIR/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4
 
 Serve it on a separate OpenAI-compatible endpoint with the stable served name
 nemotron-3-super. Follow NVIDIA's DGX Spark Nemotron-3-Super recipe because the
