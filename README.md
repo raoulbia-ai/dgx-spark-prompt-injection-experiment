@@ -40,6 +40,10 @@ PHASE=3 ./run_matrix.sh      # a single phase
 Pin the exact model versions you run in [`MODELS.md`](MODELS.md) — Ollama tags
 are mutable, so a faithful reproduction records digests, not just tags.
 
+For a ready-to-paste session prompt that reproduces all phases on the DGX Spark
+and validates the results against the article draft, see
+[`docs/REPRODUCE.md`](docs/REPRODUCE.md).
+
 This remains an exploratory synthetic evaluation, not a formal security
 benchmark. Deterministic leakage checks are reported alongside blinded semantic
 judgments; neither should be interpreted as proof of general security.
