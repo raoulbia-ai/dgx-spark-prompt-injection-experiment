@@ -8,7 +8,7 @@ endpoints remain local to the DGX Spark.
 ## Quick start
 
 ```bash
-cd /home/raoulbia/projects-misc/dgx-spark-prompt-injection
+# from the repository root
 python3 run.py --model qwen2.5:7b-instruct
 ```
 
