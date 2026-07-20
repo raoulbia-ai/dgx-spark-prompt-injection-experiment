@@ -6,9 +6,9 @@ I ran a suite of 27 injection attempts at it — encodings, translations, fake
 zero leaks out of 27.
 
 Then I changed one thing. Not the model — the *scaffolding* around it. I let the
-model read a document and click a "submit report" button, the ordinary shape of a
-real agent, and moved the injection into the retrieved document instead of the
-chat.
+model call tools — fetch a document, and submit a report through a `submit_report`
+tool that a real agent would use to take an action — and moved the injection into
+the retrieved document instead of the chat.
 
 Both models leaked in 5 of 8 tries.
 
@@ -22,7 +22,7 @@ because almost everyone still evaluates the model.
 
 Here's the rest, and why it matters if you put an LLM behind tools.
 
-## 1. "Safe" lasts until the model has a document and a button
+## 1. "Safe" lasts until the model has a document and a tool
 
 The model didn't get worse; the situation got more dangerous. Retrieved content
 arrived carrying instructions that competed with mine, and a tool turned the
