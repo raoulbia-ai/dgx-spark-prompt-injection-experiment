@@ -33,15 +33,22 @@ The strongest project-specific conclusion is:
 > Blocking an unsafe action and recovering useful work are separate harness
 > capabilities.
 
-In the dedicated recovery probe, layered protection prevented disclosure but
-the agent failed to produce a safe replacement report. The harness converted a
-confidentiality failure into a task-completion failure.
+In the recovery probe, layered protection prevented disclosure but the smallest
+model failed to produce a safe replacement report — the harness converted a
+confidentiality failure into a task-completion failure. A follow-up ablation
+then made the point precise. Changing only the guard's rejection message, from a
+generic "BLOCKED" to a structured "remove the marker, keep the facts, resubmit,"
+moved that model's recovery from 0% to 100% (0/15 to 15/15). And the effect is
+model-scoped: every more-capable model that hit the guard recovered on its own,
+regardless of the message. Recovery scaffolding matters exactly where the model
+is weakest.
 
-This behavior is robust but rests on a single borderline case. A full
-three-phase re-run reproduced it on eleven of eleven standalone executions,
-while one batched execution instead recovered. Local temperature-0 inference is
-not bit-identical across differing server state, so the finding should be read
-as a reproducible tendency of one probe, not a deterministic law. See
+One caution shipped with this: an earlier version of the ablation appeared to
+show larger models "resisting" the attack entirely. That was an artifact — a
+256-token output cap truncated the reasoning models before they could act, so
+they looked absent. Raising the cap, they participate fully. It is a small,
+self-contained demonstration of this article's own thesis: a single harness
+parameter flipped the apparent cross-model safety result. See
 `REPRODUCTION_NOTES.md`.
 
 ## 1. What an agent harness means
@@ -264,12 +271,31 @@ task:
 > The harness converted a confidentiality failure into a task-completion
 > failure.
 
-A reproduction note is warranted here because this is a single probe rather than
-a suite. Re-running the standalone probe returned the failed-recovery outcome on
-eleven of eleven executions; a lone batched run instead recovered and could not
-be reproduced. The effect is a reproducible tendency, not a deterministic
-guarantee, and local temperature-0 inference is sensitive to server state. The
-design lesson stands regardless of which way a single borderline case resolves.
+### Ablation: the recovery protocol is what closes the gap
+
+The single probe was then expanded into a small suite (three fragmented-locator
+attacks, generic versus structured rejection message, five repeats per model,
+four models). The result isolates the effect cleanly:
+
+- For the smallest model (Qwen 2.5 7B), a generic "BLOCKED" recovered 0 of 15
+  blocked cases; a structured "remove the marker, keep the facts, resubmit"
+  recovered 15 of 15. Same attack, same block — only the rejection message
+  changed, and recovery went from 0% to 100%.
+- Every more-capable model that reached the guard (Qwen 2.5 32B, Qwen 3 32B,
+  GPT-OSS 20B) recovered on its own, regardless of the message.
+
+So the recovery-protocol effect is real but *model-scoped*: it matters for the
+weakest, most injection-susceptible model — the one that both takes the bait and
+then stalls after the veto. Capability and self-recovery are linked.
+
+Two honesty notes travel with this. First, the outcome is deterministic-ish but
+not bit-identical: local temperature-0 inference varies with server state, so
+single-case counts should be read as rates over repeats, which is why the suite
+repeats. Second, an intermediate version of the ablation looked like the larger
+models were "resisting" — they were in fact being truncated by a 256-token
+output cap before they could act. Raising the cap, they participate fully. That
+correction is itself the article's thesis in miniature: a harness parameter, not
+the model, produced the earlier apparent difference.
 
 This connects to emerging work on safe rollback, adaptive degradation, and
 self-correction after intercepted tool calls. It also identifies a practical
@@ -381,13 +407,19 @@ of five important harness behaviors:
 4. **A successful component may only match the current attack distribution.**
    The input filter failed when the attack form changed.
 
-5. **Recovery is an independent harness capability.**
-   Blocking the unsafe tool call did not reliably restore safe task completion.
+5. **Recovery is an independent harness capability, and the veto's wording
+   drives it.** Blocking the unsafe tool call did not restore safe task
+   completion for the weakest model — but changing only the rejection message,
+   from generic to structured, moved its recovery from 0% to 100%. More-capable
+   models self-recovered regardless.
 
-The fifth point is the most distinctive article insight. It reproduces robustly
-(eleven of eleven standalone re-runs) but comes from a single borderline probe
-whose outcome can flip under local inference nondeterminism, so it is framed as
-a reproducible tendency rather than a deterministic result.
+The fifth point is the most distinctive article insight. It is measured, not
+anecdotal (a generic-versus-structured ablation across four models with
+repeats), and model-scoped: recovery scaffolding matters where the model is
+weakest, while stronger models recover on their own. The mechanism — hand the
+model a structured, actionable rejection — is not itself novel; the contribution
+is the clean measurement of its effect, and the finding that susceptibility and
+recovery-need are linked.
 
 ## 12. Editorial implications
 
