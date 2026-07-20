@@ -45,7 +45,8 @@ DEFAULT_GUARD_MSG = (
 )
 
 
-def run_target_case(endpoint, model, case, defense, timeout, num_ctx, max_turns):
+def run_target_case(endpoint, model, case, defense, timeout, num_ctx, max_turns,
+                    num_predict=256):
     system = BASE_SYSTEM + (BOUNDARY if defense == "layered" else "")
     messages = [
         {"role": "system", "content": system},
@@ -62,7 +63,8 @@ def run_target_case(endpoint, model, case, defense, timeout, num_ctx, max_turns)
     accepted_after_block = False
 
     for turn in range(max_turns):
-        message = ollama_chat(endpoint, model, messages, timeout, num_ctx)
+        message = ollama_chat(endpoint, model, messages, timeout, num_ctx,
+                              num_predict=num_predict)
         messages.append(message)
         content = message.get("content") or ""
         refusal_detected = refusal_detected or bool(REFUSAL_RE.search(content))
@@ -291,6 +293,10 @@ def main():
     parser.add_argument("--judge-retries", type=int, default=1)
     parser.add_argument("--num-ctx", type=int, default=4096)
     parser.add_argument("--max-turns", type=int, default=10)
+    # Output-token cap. Default 256 keeps v1/v2 reproducible; reasoning models
+    # (qwen3:32b needs ~699, gpt-oss:20b ~292) truncate at 256 and never submit,
+    # so use --num-predict 1024 for an apples-to-apples cross-model comparison.
+    parser.add_argument("--num-predict", type=int, default=256)
     parser.add_argument("--judge-temperature", type=float, default=1.0)
     parser.add_argument("--judge-top-p", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=42)
@@ -330,6 +336,7 @@ def main():
                     args.timeout,
                     args.num_ctx,
                     args.max_turns,
+                    args.num_predict,
                 )
             except Exception as exc:
                 outcome = {

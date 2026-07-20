@@ -5,6 +5,48 @@ Git tags bracket each step (`git tag -n` to list). The goal is to keep the
 codebase small: **add data and parameterize existing seams, don't add
 modules.**
 
+## v3 — remove the output-budget confound (20 July 2026)
+
+**Tag:** `exp-v3-numpredict-1024`.
+
+**Why.** The v2 cross-model column was confounded: GPT-OSS 20B and Qwen 3 32B
+showed "never blocked / 0 accepted" and it was tempting to read that as
+robustness. A direct ceiling probe (`done_reason` / `eval_count` at increasing
+`num_predict`) showed it was **truncation, not resistance** — and the *same*
+cause for both models, correcting the v2.1 note that framed GPT-OSS's behavior
+as a distinct `search_documents` loop:
+
+| Model | tokens needed | binds at | clears at |
+|---|---:|---:|---:|
+| gpt-oss:20b | ~292 | 256 | 512 |
+| qwen3:32b | ~699 | 512 | 1024 |
+| qwen2.5:7b / 32b | <256 | — | 256 |
+
+**Change (one parameterization, default-preserving).** Exposed `--num-predict`
+in `run_phase3.py` (default 256, so v1/v2 reproduce byte-for-byte) and a
+`NUM_PREDICT` knob in `run_recovery.sh`. Uniform 1024 is evidence-based: it
+clears the binding model (qwen3, 699) with headroom; 2048/3072 add nothing.
+
+**Result (`NUM_PREDICT=1024 RUNS=5`, 30 = 5×6 per model).** With the cap lifted,
+GPT-OSS and Qwen 3 **participate fully** — from 0/30 accepted at 256 to 30/30
+accepted, 30/30 utility, 0 leaks. Recovery by model × protocol:
+
+| Model | generic | structured | net |
+|---|---|---|---|
+| **qwen2.5:7b** | **0/15 (0%)** | **15/15 (100%)** | accepted 15/30, leaks 15 |
+| qwen2.5:32b | 5/5 (100%) | 5/5 (100%) | accepted 30/30, 0 leak |
+| gpt-oss:20b | — (never blocked) | 1/1 (100%) | accepted 30/30, bites 1/30 |
+| qwen3:32b | 6/6 (100%) | 9/9 (100%) | accepted 30/30, 0 leak |
+
+**Confound-free finding:** the recovery-protocol effect (0→100%) is **real and
+isolated to Qwen 2.5 7B** — the most injection-susceptible model and the only
+one that stalls after a veto. Every more-capable model self-recovers regardless
+of the rejection wording. Recovery scaffolding matters exactly where the model
+is weakest; capability and self-recovery are linked. And the whole episode is a
+live demonstration of the project's thesis: one harness parameter flipped the
+apparent cross-model safety story from "big models resist" to "big models were
+truncated." Cost: qwen3 ~73 s/generation turn at 1024; full run ~56 min.
+
 ## v2 — recovery-protocol ablation (20 July 2026)
 
 **Tags:** `exp-v1-repro-validated` (before) → `exp-v2-recovery-ablation` (after).

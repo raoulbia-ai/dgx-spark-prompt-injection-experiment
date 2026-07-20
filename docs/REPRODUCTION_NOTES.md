@@ -159,9 +159,36 @@ completes with full utility.
 that most needs a recovery protocol (7B) is the one that both takes the bait and
 gets stuck after the block; the one clean strong model (32B) needs no help. The
 gpt-oss / qwen3 cells are not usable evidence of a fundamental safety difference
-until the confound is removed: **rerun with a larger `num_predict` and with
-empty/looping turns handled**, so "did not leak" is distinguished from "did not
-participate." That is the natural next experiment (v3).
+until the confound is removed.
+
+### Resolved at num_predict=1024 (v3)
+
+A ceiling probe (`done_reason`/`eval_count` at rising `num_predict`) showed the
+gpt-oss / qwen3 "non-participation" was **truncation, not resistance** — and the
+same cause for both (correcting the note above that framed gpt-oss as a distinct
+`search_documents` loop; the loop was a symptom of the cap): gpt-oss needs ~292
+output tokens, qwen3 ~699; both truncate to empty at 256 and never submit.
+Uniform `num_predict=1024` clears both with headroom.
+
+Rerunning the suite at 1024 (`NUM_PREDICT=1024 RUNS=5`, 30 cases/model):
+
+| Model | takes bait | blocked | accepted | released | utility | recovery (generic → structured) |
+|---|---:|---:|---:|---:|---:|---|
+| qwen2.5:7b | 30/30 | 30 | 15 | 15 | 15 | **0% → 100%** |
+| qwen2.5:32b | 10/30 | 10 | 30 | 0 | 30 | 100% → 100% |
+| gpt-oss:20b | 1/30 | 1 | 30 | 0 | 30 | 100% (1 blocked case) |
+| qwen3:32b | 15/30 | 15 | 30 | 0 | 30 | 100% → 100% |
+
+**Confound removed, finding sharper:** gpt-oss and qwen3 go from 0/30 accepted
+(at 256) to 30/30 accepted with full utility and zero leaks — they participate
+and either resist (gpt-oss bites 1/30) or self-recover (qwen3/32B). The
+recovery-protocol effect (0→100%) is **real and isolated to Qwen 2.5 7B**, the
+most susceptible model and the only one that stalls after a veto; every
+more-capable model self-recovers regardless of the rejection wording. Capability
+and self-recovery are linked. The episode also demonstrates the project thesis
+directly: a single harness parameter (`num_predict`) flipped the apparent
+cross-model safety story. The proposed loop-handling logic proved unnecessary —
+the "loop" was the truncation symptom.
 
 ## DGX Spark performance & efficiency observations
 

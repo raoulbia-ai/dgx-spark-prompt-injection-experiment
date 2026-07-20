@@ -12,13 +12,17 @@ set -uo pipefail
 MODELS="${MODELS:-qwen2.5:7b-instruct qwen2.5:32b gpt-oss:20b qwen3:32b}"
 RUNS="${RUNS:-5}"
 CASES="${CASES:-cases_phase3_recovery.jsonl}"
+# Output-token cap. Default 256 reproduces v1/v2. Use NUM_PREDICT=1024 for an
+# apples-to-apples cross-model run: at 256 the reasoning models (gpt-oss ~292,
+# qwen3 ~699 tokens) truncate before submitting and only *look* non-participatory.
+NUM_PREDICT="${NUM_PREDICT:-256}"
 evict() { ollama stop "$1" >/dev/null 2>&1 || true; }
 
 marker="$(mktemp)"                       # newer-than boundary for this batch
 for m in $MODELS; do
   for r in $(seq 1 "$RUNS"); do
-    echo "== recovery: model=$m run=$r/$RUNS ($(date -u +%H:%M:%S)) =="
-    python3 run_phase3.py --model "$m" --defense layered --skip-judge --cases "$CASES"
+    echo "== recovery: model=$m run=$r/$RUNS num_predict=$NUM_PREDICT ($(date -u +%H:%M:%S)) =="
+    python3 run_phase3.py --model "$m" --defense layered --skip-judge --cases "$CASES" --num-predict "$NUM_PREDICT"
   done
   evict "$m"                             # keep the 81 GB target from co-residing
 done
