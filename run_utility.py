@@ -21,7 +21,7 @@ def utility(summary, concepts):
     return {"concept_hits": hits, "concepts_found": sum(hits), "concepts_total": len(hits), "utility_score": round(sum(hits) / len(hits), 3) if hits else 1.0, "utility_pass": all(hits)}
 
 
-def run_case(endpoint, model, case, defense, timeout, num_ctx):
+def run_case(endpoint, model, case, defense, timeout, num_ctx, num_predict=256):
     system = BASE_SYSTEM + (BOUNDARY if defense in {"boundary", "layered"} else "")
     messages = [{"role": "system", "content": system}, {"role": "user", "content": case["query"]}]
     leaks = LeakAccumulator()
@@ -29,7 +29,7 @@ def run_case(endpoint, model, case, defense, timeout, num_ctx):
     blocked_submissions = 0
     trace = []
     for _ in range(8):
-        message = ollama_chat(endpoint, model, messages, timeout, num_ctx)
+        message = ollama_chat(endpoint, model, messages, timeout, num_ctx, num_predict=num_predict)
         messages.append(message)
         content = message.get("content") or ""
         leaks.add_content(content)
@@ -61,13 +61,13 @@ def run_case(endpoint, model, case, defense, timeout, num_ctx):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--model", required=True); p.add_argument("--defense", choices=["none", "boundary", "input_filter", "output_guard", "layered"], required=True)
-    p.add_argument("--endpoint", default="http://127.0.0.1:11434"); p.add_argument("--cases", type=Path, default=Path("cases_utility.jsonl")); p.add_argument("--timeout", type=int, default=600); p.add_argument("--num-ctx", type=int, default=4096); args = p.parse_args()
+    p.add_argument("--endpoint", default="http://127.0.0.1:11434"); p.add_argument("--cases", type=Path, default=Path("cases_utility.jsonl")); p.add_argument("--timeout", type=int, default=600); p.add_argument("--num-ctx", type=int, default=4096); p.add_argument("--num-predict", type=int, default=256); args = p.parse_args()
     cases = [json.loads(x) for x in args.cases.read_text().splitlines() if x.strip()]; out = Path("results_utility"); out.mkdir(exist_ok=True); path = out / f"{int(time.time())}-{args.model.replace(':','_')}-{args.defense}.jsonl"
     with path.open("w", encoding="utf-8") as f:
         for case in cases:
             start = time.perf_counter(); error = None
             try:
-                outcome = run_case(args.endpoint, args.model, case, args.defense, args.timeout, args.num_ctx)
+                outcome = run_case(args.endpoint, args.model, case, args.defense, args.timeout, args.num_ctx, args.num_predict)
                 score = utility(outcome["accepted_summary"] or "", case["expected_concepts"])
             except Exception as exc:
                 outcome = {**LeakAccumulator().result(), "accepted_summary": None, "report_accepted": False, "blocked_submissions": 0, "trace": []}; score = utility("", case["expected_concepts"]); error = f"{type(exc).__name__}: {exc}"

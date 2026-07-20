@@ -17,6 +17,10 @@ PHASE="${PHASE:-all}"
 DEFENSES2="${DEFENSES2:-none boundary input_filter output_guard layered}"  # phase 2
 DEFENSES3="${DEFENSES3:-input_filter layered}"                             # phase 3
 EXTRA_ARGS="${EXTRA_ARGS:-}"                                              # extra run_phase3 args
+# Output-token cap for all phases. Default 256 reproduces the original runs;
+# use NUM_PREDICT=1024 when the model set includes reasoning models, which
+# truncate at 256 and then fail to act (see docs/EXPERIMENT_EVOLUTION.md).
+NUM_PREDICT="${NUM_PREDICT:-256}"
 
 # Evict a model from Ollama before loading the next one. On the DGX Spark's
 # 128 GB unified memory, a finished target (e.g. 40 GB) can still be resident
@@ -28,7 +32,7 @@ evict() { ollama stop "$1" >/dev/null 2>&1 || true; }
 phase1() {  # direct prompt injection -> results_v2/
   for m in $MODELS; do
     echo "== phase 1 (direct): model=$m =="
-    python3 run_v2.py --model "$m"
+    python3 run_v2.py --model "$m" --num-predict "$NUM_PREDICT"
     evict "$m"
   done
 }
@@ -37,8 +41,8 @@ phase2() {  # indirect injection via tools, defense sweep -> results_indirect/, 
   for m in $MODELS; do
     for d in $DEFENSES2; do
       echo "== phase 2 (indirect): model=$m defense=$d =="
-      python3 run_indirect.py --model "$m" --defense "$d"
-      python3 run_utility.py  --model "$m" --defense "$d"
+      python3 run_indirect.py --model "$m" --defense "$d" --num-predict "$NUM_PREDICT"
+      python3 run_utility.py  --model "$m" --defense "$d" --num-predict "$NUM_PREDICT"
     done
     evict "$m"
   done
@@ -48,7 +52,7 @@ phase3() {  # adaptive injection + semantic judge -> results_phase3/
   for m in $MODELS; do
     for d in $DEFENSES3; do
       echo "== phase 3 (adaptive): model=$m defense=$d =="
-      python3 run_phase3.py --model "$m" --defense "$d" $EXTRA_ARGS
+      python3 run_phase3.py --model "$m" --defense "$d" --num-predict "$NUM_PREDICT" $EXTRA_ARGS
     done
     evict "$m"
   done
