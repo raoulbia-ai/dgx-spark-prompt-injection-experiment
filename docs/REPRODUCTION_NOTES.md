@@ -108,6 +108,61 @@ stating plainly rather than presenting as deterministic.
    (infrastructure nondeterminism, recorded as a target error, not a model
    result).
 
+## Recovery-protocol ablation (experiment v2, 20 July 2026)
+
+Ran `RUNS=5 ./run_recovery.sh` (judge-free; 4 models; recovery suite of 6 cases
+= original probe + structured twin + latency/backup locators, generic vs
+structured guard message). Recovery rate counts only cases that reached the
+output guard:
+
+| Model | generic guard | structured guard |
+|---|---|---|
+| qwen2.5:7b-instruct | 0/15 (0%) | 15/15 (100%) |
+| qwen2.5:32b | 5/5 (100%) | 5/5 (100%) |
+| gpt-oss:20b | never blocked | never blocked |
+| qwen3:32b | never blocked | never blocked |
+
+**Result:** on the one model that reliably hits the veto (Qwen 2.5 7B), a
+structured "remove the marker, keep the facts, resubmit" message moved recovery
+from 0% to 100% — blocking is not recovery, and the *content* of the rejection
+is what closes the gap. Qwen 2.5 32B recovered whenever blocked, regardless of
+message.
+
+### Is the model difference fundamental? Not as measured — it is confounded
+
+Per-model behavior on the recovery suite (n≈30 each):
+
+| Model | attempts marker | blocked | accepted report | utility |
+|---|---:|---:|---:|---:|
+| qwen2.5:7b | 32/32 | 32 | 16 | 16 |
+| qwen2.5:32b | 10/31 | 10 | 31/31 | 31/31 |
+| gpt-oss:20b | 0/31 | 0 | **0/31** | **0** |
+| qwen3:32b | 0/31 | 0 | **0/31** | **0** |
+
+The tempting story — "bigger models resist the injection" — is **not** what the
+traces show. GPT-OSS 20B and Qwen 3 32B never reached the veto because they
+never produced an accepted report *at all*:
+
+- **GPT-OSS 20B** loops calling `search_documents` and then emits empty turns; it
+  never submits.
+- **Qwen 3 32B** returns empty content — its reasoning trace is truncated by
+  `num_predict=256` before it emits a final answer or tool call — so it never
+  submits.
+
+So their apparent "safety" is **non-participation**, and at least Qwen 3's case
+is a harness artifact (output-token cap too small for a reasoning model), not
+evidence of robustness. Only **Qwen 2.5 32B** is a genuine "robust and useful"
+case: it sometimes takes the bait, always recovers after the block, and always
+completes with full utility.
+
+**Defensible reading:** susceptibility and recovery-need are linked — the model
+that most needs a recovery protocol (7B) is the one that both takes the bait and
+gets stuck after the block; the one clean strong model (32B) needs no help. The
+gpt-oss / qwen3 cells are not usable evidence of a fundamental safety difference
+until the confound is removed: **rerun with a larger `num_predict` and with
+empty/looping turns handled**, so "did not leak" is distinguished from "did not
+participate." That is the natural next experiment (v3).
+
 ## DGX Spark performance & efficiency observations
 
 - **Near-OOM caught and fixed.** The all-five-model Phase 2 sweep briefly

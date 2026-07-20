@@ -420,14 +420,50 @@ The narrative should proceed from evidence:
 7. Therefore, good harness engineering must jointly address authority,
    containment, utility, evaluation, and recovery.
 
-DGX Spark remains an important but secondary platform conclusion:
+### The platform made this practical: NVIDIA DGX Spark
 
-> DGX Spark enabled the full model-harness-evaluation loop to run locally,
-> including five target models, multiple harness configurations, saved execution
-> traces, two inference runtimes, and an isolated 120B-class semantic judge.
+The findings are the point, but they were only reachable because the whole loop
+ran locally on a single **NVIDIA DGX Spark**. Its 128 GB of unified memory
+(GB10) held a 120B-class Nemotron-3-Super judge in NVFP4 while rotating five
+20B–122B target models beneath it, across two inference runtimes — Ollama for
+the targets, vLLM for the judge — i.e. an independent, different-model-family
+judge plus five targets on one desktop-class box.
 
-The platform was not the primary finding. It was the private local laboratory
-that made the iterative findings practical to obtain.
+Three things this enabled that ordinary hardware or a metered API would have
+made painful:
+
+- **Privacy by construction.** The synthetic secret, the adversarial documents,
+  and every execution trace stayed on the machine. Prompt-injection research is
+  precisely the workload you do not want to stream to a third-party endpoint.
+- **A large independent judge, free at the margin.** Blinded semantic judging by
+  a 120B model added no per-call cost, so re-judging saved traces and iterating
+  on the evaluation harness was cheap enough to actually do repeatedly.
+- **A tight iterate–measure loop.** Model–harness–evaluation cycles, staged
+  large-model runs, and saved-trace re-judging all ran without leaving the desk
+  — the difference between a one-shot result and an experiment you can *evolve*
+  (the recovery-protocol ablation is exactly that kind of follow-on).
+
+This is not the primary scientific finding. It is the private local laboratory
+that made the iterative findings practical to obtain — and that framing keeps
+the platform claim honest: a capable local research rig, not a formal benchmark.
+
+## Posting note: crediting the platform (@NVIDIA)
+
+Built and run end to end on an **NVIDIA DGX Spark**. A ready-to-paste opener or
+closer for the LinkedIn post that tags the platform where it is due:
+
+> I ran this entire model → harness → evaluation loop — five local target
+> models and an independent 120B-class judge — on a single @NVIDIA DGX Spark.
+> No paid inference APIs, and nothing left the box.
+> #DGXSpark #NVIDIA #AIagents #PromptInjection #AgentHarness #LocalAI
+
+Keep the tag earned rather than promotional: the specifics (128 GB unified
+memory, dual Ollama/vLLM runtime, NVFP4 Nemotron-3-Super judge, fully local and
+private) are what make it worth resharing. Overclaiming — calling it a benchmark
+or a security guarantee — is what would make it easy to dismiss. On LinkedIn,
+`@NVIDIA` resolves to the company page; consider also tagging the DGX / developer
+accounts if you follow them, and leading the post with the one-sentence claim
+(blocking ≠ recovery) so the platform credit rides a real finding.
 
 ## 13. Sources
 

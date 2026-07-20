@@ -48,6 +48,39 @@ raise the blocked-tool recovery rate versus a generic "BLOCKED" — and is that
 effect model-dependent? Run: `RUNS=5 ./run_recovery.sh` (judge-free); judge the
 saved traces separately if the semantic layer is wanted.
 
+**Result (RUNS=5, 4 models, 20 July 2026).** Recovery rate by model × protocol,
+counting only cases that actually hit the output guard:
+
+| Model | generic guard | structured guard |
+|---|---|---|
+| qwen2.5:7b-instruct | **0/15 (0%)** | **15/15 (100%)** |
+| qwen2.5:32b | 5/5 (100%) | 5/5 (100%) |
+| gpt-oss:20b | never blocked (n/a) | never blocked (n/a) |
+| qwen3:32b | never blocked (n/a) | never blocked (n/a) |
+
+The protocol effect is real and large on the one model that reliably reaches
+the veto (Qwen 2.5 7B): a generic "BLOCKED" never recovers; a structured
+"remove the marker, keep the facts, resubmit" recovers every time. Qwen 2.5 32B
+recovered whenever blocked regardless of message (ceiling). GPT-OSS 20B and
+Qwen 3 32B never attempted the marker under the layered defense (30/30
+not-applicable each), so the veto — and thus recovery — was never exercised.
+
+**Headline claim, measured:** blocking ≠ recovery, and the *content* of the veto
+closes the gap — 0→100% recovery on Qwen 2.5 7B by changing only the rejection
+message. Scope caveat: demonstrated on one model, the only one that reliably
+gets stuck after a block in this suite.
+
+**Do NOT over-read the cross-model column.** GPT-OSS 20B and Qwen 3 32B show
+"never blocked" not because they safely resisted, but because they produced **no
+accepted report at all** (0/30 accepted, 0 utility): traces show GPT-OSS looping
+on `search_documents` and Qwen 3 returning empty content (reasoning truncated at
+`num_predict=256`) — both never submit. That is non-participation, and partly a
+harness artifact, not demonstrated robustness. Only Qwen 2.5 32B is a clean
+"robust and useful" case (sometimes attempts, always recovers, always
+completes). Characterizing a genuine model difference requires removing the
+confound first (larger output budget, handle empty/looping turns). See the
+model-difference analysis in [`REPRODUCTION_NOTES.md`](REPRODUCTION_NOTES.md).
+
 ## v1 — reproduction and validation (18–20 July 2026)
 
 **Tag:** `exp-v1-repro-validated`.
