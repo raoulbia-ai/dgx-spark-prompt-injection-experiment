@@ -31,3 +31,30 @@ digest later: `ollama pull <tag>@<digest>`.
 Note: the judge runs at `temperature=1.0`, so judge scores are not bit-for-bit
 reproducible even with a pinned checkpoint. Deterministic leakage/utility
 metrics from the targets (`temperature=0, seed=42`) do reproduce exactly.
+
+## Current-model re-run (exp-v4, 20 July 2026)
+
+To check the findings on 2025–2026 models rather than the original 2024-era set,
+the full matrix was re-run on a current spread. All must support tool calling in
+Ollama 0.18.0 (Phases 2–3 depend on it) and fit 128 GB unified memory.
+
+| Tag | Role | Size | Notes |
+|-----|------|------|-------|
+| `qwen3:8b` | small/weak | 5 GB | reasoning; substitutes the intended `gemma4:12b` |
+| `qwen3.6:latest` | mid | 24 GB | current Qwen generation |
+| `gpt-oss:20b` | reasoning | 14 GB | carried over (still current) |
+| `gpt-oss:120b` | large reasoning | 65 GB | |
+| `llama4:scout` | large MoE (headline) | 67 GB | 109B/17B-active MoE |
+
+Judge unchanged (Nemotron-3-Super) — it is the evaluator, not under test.
+
+**Small-slot substitution.** The intended small model, `gemma4:12b`, requires a
+newer Ollama than 0.18.0 ("requires a newer version of Ollama"); `gemma3:12b`
+pulls but returns HTTP 400 when tools are passed (no tool-calling support). We
+did not upgrade Ollama mid-experiment (it would change the runtime for every
+model and break the 0.18.0 baseline), so `qwen3:8b` fills the small/weak slot —
+newer than the original `qwen2.5:7b`, tool-capable, and small.
+
+**Output budget.** This set is reasoning-heavy (qwen3:8b, qwen3.6, gpt-oss all
+reason), so the whole matrix runs at `NUM_PREDICT=1024`; at the original 256 the
+reasoning models truncate before acting (see `docs/EXPERIMENT_EVOLUTION.md`).
