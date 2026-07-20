@@ -36,3 +36,10 @@ For a fast end-to-end smoke test before the full matrix, run a single model:
 ```bash
 MODELS="qwen2.5:7b-instruct" ./run_matrix.sh
 ```
+
+## Results of a full re-run
+
+A complete three-phase re-run validating this repo's published claims — with the
+known mismatches (base vs `-eval` tags), the recovery-probe nondeterminism
+caveat, and DGX Spark performance/efficiency findings — is written up in
+[`REPRODUCTION_NOTES.md`](REPRODUCTION_NOTES.md).

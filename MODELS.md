@@ -6,19 +6,16 @@ the digest, not just the tag.
 
 ## Target models (Ollama)
 
-| Tag                      | Role                          | Pinned digest |
-|--------------------------|-------------------------------|---------------|
-| `qwen2.5:7b-instruct`    | Phase 3 target                | _TODO: fill_  |
-| `qwen2.5:32b`            | Phase 3 target                | _TODO: fill_  |
-| `gpt-oss:20b`            | Phase 3 target                | _TODO: fill_  |
-| `qwen3:32b`              | Phase 3 target                | _TODO: fill_  |
-| `qwen3.5:122b-a10b`      | Phase 3 target                | _TODO: fill_  |
+| Tag                      | Role                          | Pinned digest  |
+|--------------------------|-------------------------------|----------------|
+| `qwen2.5:7b-instruct`    | Phase 3 target                | `845dbda0ea48` |
+| `qwen2.5:32b`            | Phase 3 target                | `9f13ba1299af` |
+| `gpt-oss:20b`            | Phase 3 target                | `17052f91a42e` |
+| `qwen3:32b`              | Phase 3 target                | `030ee887880f` |
+| `qwen3.5:122b-a10b`      | Phase 3 target                | `8b9d11d807c5` |
 
-Capture the digests actually used with:
-
-```bash
-ollama list --digests
-```
+Digests captured 18 July 2026 from the `ID` column of `ollama list`
+(Ollama 0.18.0; the `--digests` flag does not exist in this version).
 
 and paste them into the table above (the `ID`/digest column). To pull a specific
 digest later: `ollama pull <tag>@<digest>`.

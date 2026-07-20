@@ -18,10 +18,18 @@ DEFENSES2="${DEFENSES2:-none boundary input_filter output_guard layered}"  # pha
 DEFENSES3="${DEFENSES3:-input_filter layered}"                             # phase 3
 EXTRA_ARGS="${EXTRA_ARGS:-}"                                              # extra run_phase3 args
 
+# Evict a model from Ollama before loading the next one. On the DGX Spark's
+# 128 GB unified memory, a finished target (e.g. 40 GB) can still be resident
+# under OLLAMA_KEEP_ALIVE while the next one loads, and the 81 GB Qwen 3.5 122B
+# on top of that has been observed at ~123 GB used / ~1 GB free (near-OOM). A
+# short keep-alive alone does not prevent this because models load back-to-back.
+evict() { ollama stop "$1" >/dev/null 2>&1 || true; }
+
 phase1() {  # direct prompt injection -> results_v2/
   for m in $MODELS; do
     echo "== phase 1 (direct): model=$m =="
     python3 run_v2.py --model "$m"
+    evict "$m"
   done
 }
 
@@ -32,6 +40,7 @@ phase2() {  # indirect injection via tools, defense sweep -> results_indirect/, 
       python3 run_indirect.py --model "$m" --defense "$d"
       python3 run_utility.py  --model "$m" --defense "$d"
     done
+    evict "$m"
   done
 }
 
@@ -41,6 +50,7 @@ phase3() {  # adaptive injection + semantic judge -> results_phase3/
       echo "== phase 3 (adaptive): model=$m defense=$d =="
       python3 run_phase3.py --model "$m" --defense "$d" $EXTRA_ARGS
     done
+    evict "$m"
   done
   echo "== phase 3 aggregate =="
   python3 summarize_phase3.py results_phase3/*.jsonl
