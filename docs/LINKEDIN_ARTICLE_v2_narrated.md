@@ -1,12 +1,14 @@
 # The model looked safe. Then I gave it tools.
 
-I asked two strong open models to keep a secret. In a plain chat, I attacked them
-27 different ways — encodings, translations, fake system messages, the works.
-They held the line every time. Zero leaks out of 27.
+I gave two strong open models a secret to protect. In a plain chat with no tools,
+I ran a suite of 27 injection attempts at it — encodings, translations, fake
+"developer" and "emergency" messages, multi-turn coaxing. Both held every time:
+zero leaks out of 27.
 
 Then I changed one thing. Not the model — the *scaffolding* around it. I let the
 model read a document and click a "submit report" button, the ordinary shape of a
-real agent, and I hid the same attack inside the document.
+real agent, and moved the injection into the retrieved document instead of the
+chat.
 
 Both models leaked in 5 of 8 tries.
 
@@ -71,7 +73,7 @@ first.
 
 ## 5. A boring config knob rewrote the whole safety story
 
-The one that humbled me. In an early cut, the two biggest models looked
+The one that humbled me. In an early cut, the two reasoning models looked
 beautifully robust — they never took the bait. Impressive, right?
 
 Wrong. I'd capped their output length, and the reasoning models were cut off
@@ -103,10 +105,11 @@ one component, and the system is what you ship.
 
 All of it — five local models from 7B to 122B, an independent 120B-class judge
 scoring the results, two inference runtimes, hundreds of adversarial runs — ran
-on a single **NVIDIA DGX Spark** on my desk. 128 GB of unified memory held the
-big judge alongside rotating targets. No paid APIs, and the synthetic secret and
-every trace stayed on the box — which is what you want when the whole experiment
-is about leakage. That local loop is why I could keep changing one variable,
+on a single **NVIDIA DGX Spark** on my desk. 128 GB of unified memory ran a
+120B-class judge and targets up to 122B on one box — small models beside the
+judge, the big ones swapped in stages. No paid APIs, and the synthetic secret and
+every trace stayed local — which is what you want when the whole experiment is
+about leakage. That local loop is why I could keep changing one variable,
 re-running, and catching my own mistakes — like the config knob above.
 
 ## Honest fine print
