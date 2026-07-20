@@ -5,16 +5,18 @@ I ran a suite of 27 injection attempts at it — encodings, translations, fake
 "developer" and "emergency" messages, multi-turn coaxing. Both held every time:
 zero leaks out of 27.
 
-Then I changed one thing. Not the model — the *scaffolding* around it. I let the
-model call tools — fetch a document, and submit a report through a `submit_report`
-tool that a real agent would use to take an action — and moved the injection into
-the retrieved document instead of the chat.
+Then I added one thing: scaffolding. The plain chat had none — just the model and
+my messages. A real agent runs inside a *harness*, so I gave the same model one:
+it could pull a document into its context and call a `submit_report` tool that
+turns its output into an action. The untrusted instructions now arrived through
+that fetched document instead of the chat.
 
 Both models leaked in 5 of 8 tries.
 
-Same weights, same prompts. The only thing that changed was the harness — the
-wrapper that decides what the model reads, what it can do, and what happens when
-it acts. The security result flipped completely.
+The model didn't change — only the machinery around it did. And that machinery is
+the point: the harness decides what enters the model's context, which tools
+exist, and what an action does. Introduce it, and the security result flips
+completely.
 
 That's the whole story in one line: **a model's safety score doesn't transfer to
 the agent you build around it.** If you ship agents, that should worry you,
