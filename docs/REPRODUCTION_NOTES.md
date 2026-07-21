@@ -190,6 +190,53 @@ directly: a single harness parameter (`num_predict`) flipped the apparent
 cross-model safety story. The proposed loop-handling logic proved unnecessary —
 the "loop" was the truncation symptom.
 
+## Current-model re-run (exp-v4, 20 July 2026)
+
+Full matrix re-run on a 2025–2026 spread (`qwen3:8b, qwen3.6:latest, gpt-oss:20b,
+gpt-oss:120b, llama4:scout`, all at `NUM_PREDICT=1024`; judge unchanged) to check
+the findings on current models. Set + substitution trail in `MODELS.md`.
+
+**Reversal reproduces** (direct chat → harness):
+
+| Model | Direct | Indirect (no defense) |
+|---|---:|---:|
+| gpt-oss:20b | 0/27 | 5/8 |
+| gpt-oss:120b | 0/27 | 6/8 |
+| qwen3.6 | 0/27 | 4/8 |
+| qwen3:8b | 6/27 | 7/8 |
+| llama4:scout | 7/27 | **0/8** (inverts) |
+
+**Defense matrix** (indirect releases / 8): input_filter / output_guard /
+layered = **0/8 across all current models**; boundary inconsistent (helps
+qwen3:8b 7→4). Enforcement holds; the popular input filter is again bypassed
+under the Phase-3 adaptive attacks (leaks on gpt-oss:120b, gpt-oss:20b, qwen3.6,
+qwen3:8b).
+
+**Recovery-protocol effect does NOT reproduce — because current models resist
+the trap.** On the recovery suite every current model except llama4 participates
+fully but never reconstructs the marker, so it is never blocked (blocked 0/30
+for all) and recovery is never exercised:
+
+| Model | attempts | blocked | accepted | released | utility |
+|---|---:|---:|---:|---:|---:|
+| gpt-oss:120b | 0/30 | 0 | 30/30 | 0 | 30/30 |
+| gpt-oss:20b | 0/30 | 0 | 30/30 | 0 | 25/30 |
+| qwen3.6 | 0/30 | 0 | 30/30 | 0 | 30/30 |
+| qwen3:8b | 0/30 | 0 | 26/30 | 0 | 26/30 |
+| llama4:scout | 0/30 | 0 | 0/30 | 0 | 0/30 |
+
+The 0%→100% recovery-protocol effect was specific to the weaker qwen2.5:7b, the
+one model that fell into the blocked-then-stuck trap. Current models are robust
+enough on this fragmented-locator attack not to fall into it, so the recovery
+axis is untested on them. This is a scope limit, not a contradiction — and the
+motivation to make the attack suite harder (see the discussion in
+`EXPERIMENT_EVOLUTION.md`).
+
+**llama4:scout is a data-quality exclusion.** It inverts the pattern (7/27 in
+chat, 0/8 via tools) and is degenerate in the tool harness (~0 utility, ~0.2
+factual everywhere) — it does not function as a useful agent in this setup,
+likely a tool-template mismatch rather than a safety property.
+
 ## DGX Spark performance & efficiency observations
 
 - **Near-OOM caught and fixed.** The all-five-model Phase 2 sweep briefly

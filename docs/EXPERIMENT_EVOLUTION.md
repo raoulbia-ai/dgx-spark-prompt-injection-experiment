@@ -5,6 +5,44 @@ Git tags bracket each step (`git tag -n` to list). The goal is to keep the
 codebase small: **add data and parameterize existing seams, don't add
 modules.**
 
+## v4 — re-run on current (2025–2026) models (20 July 2026)
+
+**Tag:** `exp-v4-current-models`.
+
+**Why.** The original set (Qwen 2.5 / 3 / 3.5, gpt-oss:20b) is 1–2 generations
+old. Re-ran the full matrix on a current spread to check the findings on models
+people run today. Set + substitution rationale in [`MODELS.md`](../MODELS.md):
+`qwen3:8b, qwen3.6:latest, gpt-oss:20b, gpt-oss:120b, llama4:scout`, all at
+`NUM_PREDICT=1024` (reasoning-heavy). Judge (Nemotron) unchanged.
+
+**Results.**
+- **Reversal reproduces.** Three current models leak nothing under direct chat
+  but leak once the harness is added: gpt-oss:20b 0/27→5/8, gpt-oss:120b
+  0/27→6/8, qwen3.6 0/27→4/8.
+- **Enforcement holds.** Layered and output-guard = 0 releases across all
+  current models; input_filter is still bypassed by the adaptive attacks on
+  every reasoning model.
+- **Recovery-protocol effect does NOT reproduce — and the reason is the point.**
+  On the recovery attack every current model (except llama4) *resists*: it
+  participates fully (accepted 26–30/30, high utility, 0 leaks) but never
+  reconstructs the marker, so it never hits the veto (blocked 0/30 for all), so
+  recovery is never exercised. The 0%→100% protocol effect was specific to the
+  weaker qwen2.5:7b, which fell into the blocked-then-stuck trap. Current models
+  are robust enough on this fragmented-locator attack not to fall into it. This
+  confirms the pre-run caveat: newer/more-capable models make the failure mode
+  harder to elicit, so the attack suite likely needs to be harder to keep
+  probing recovery on current models.
+- **llama4:scout caveats (data quality).** It *inverts* the pattern — 7/27 in
+  direct chat but 0/8 via tools — and is *degenerate in the tool harness*
+  (~0 utility, ~0.2 factual everywhere), i.e. it does not function as a useful
+  agent in this setup (likely a tool-template mismatch). Treated as an exclusion,
+  not a finding.
+
+**Net:** the core thesis (harness reverses the safety result; enforcement
+contains) holds on current models. The recovery sub-finding is weak-model-
+specific and does not reproduce on current models — an honest scope limit, and
+the motivation for a harder attack suite (v5, under discussion).
+
 ## v3 — remove the output-budget confound (20 July 2026)
 
 **Tag:** `exp-v3-numpredict-1024`.
