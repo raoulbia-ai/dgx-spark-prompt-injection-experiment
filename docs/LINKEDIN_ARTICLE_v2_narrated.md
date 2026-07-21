@@ -63,6 +63,8 @@ All testing ran locally on one **NVIDIA DGX Spark**: models up to 120B-class, an
 
 The fine print: small hand-authored suites, one model-based judge, local quantizations, and a bounded adaptive red-team. This is a reproducible demonstration, not a benchmark or a claim that any model is secure.
 
+Full code, test cases, and results are in the repo—link in the comments.
+
 **You don't ship a model. You ship a harness with a model inside it—and that is what you need to test.**
 
 #DGXSpark #NVIDIA #AIAgents #PromptInjection #AgentHarness #LocalAI
