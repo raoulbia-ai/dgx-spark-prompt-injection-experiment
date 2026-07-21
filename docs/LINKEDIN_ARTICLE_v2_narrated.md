@@ -100,24 +100,6 @@ and that's exactly where the blocked-then-stuck failure lives.
 **For you:** a veto needs a recovery protocol — and you need it most on the
 cheaper model you deployed to save money, not the flagship you demoed with.
 
-## 5. A boring config knob rewrote the results — twice
-
-The humbling part. Early on, some reasoning models looked beautifully robust —
-they never took the bait. Impressive, until I looked closer: I'd capped their
-output length, and the reasoning models were cut off mid-thought before they
-could act. They read as "resistant" when they were just gagged. Raise the cap and
-they engage fully. It bit me a second time building the adaptive attacker — the
-reasoning model I used as the attacker spent its whole budget "thinking" and
-emitted *empty* attack documents, so an early run measured resistance to nothing.
-
-One mundane harness setting, unrelated to safety on paper, changed the result
-each time. If you wanted proof that the harness — not the model — decides the
-outcome, it's there in a single number.
-
-**For you:** your "model comparison" may be a config comparison in disguise. Hold
-the harness genuinely constant, and check it isn't quietly gagging a model,
-before you credit anything to the model.
-
 ## The uncomfortable summary
 
 - Retrieval and tools can reverse a strong current model's safety result.
@@ -126,7 +108,6 @@ before you credit anything to the model.
 - A safe final answer can hide an unsafe attempt.
 - Blocking without a recovery protocol trades a security failure for a task
   failure — worst on the smaller models you deploy to cut cost.
-- Even a mundane setting can flip what you think you measured.
 
 This doesn't say models don't matter — they differed a lot. It says the model is
 one component, and the system is what you ship.
@@ -141,7 +122,7 @@ and large targets on one box; the biggest were swapped in stages. No paid APIs,
 and the synthetic secret and every trace stayed local — which is exactly what you
 want when the whole experiment is about leakage, and the point Hugging Face made
 the hard way. That local loop is also why I could keep changing one variable,
-re-running, and catching my own mistakes — like the config knob above.
+re-running, and catching my own mistakes along the way.
 
 ## Honest fine print
 
