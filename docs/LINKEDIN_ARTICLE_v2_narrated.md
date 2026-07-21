@@ -1,32 +1,22 @@
 # The model looked safe. Then I gave it tools.
 
-In mid-July 2026, Hugging Face disclosed a breach that reads like the scenario
-the industry keeps forecasting. It wasn't a lone hacker: the campaign was "run by
-an autonomous agent framework… executing many thousands of individual actions
-across a swarm of short-lived sandboxes," at machine speed. It got in through the
-*data* surface — a malicious dataset that abused two code-execution paths in the
-processing pipeline — then escalated to node-level access, harvested credentials,
-and moved laterally across internal clusters. No public models, datasets, or
-Spaces were tampered with.
+In July 2026, Hugging Face disclosed an intrusion driven end to end by an
+autonomous agent system. A malicious dataset exploited two code-execution paths
+in its processing pipeline; from there, the attacker gained node-level access,
+harvested credentials, and moved laterally across internal clusters.
 
-The detail that stuck with me was on defense. To analyze the attacker's
-17,000-plus-event log, Hugging Face first tried frontier models behind commercial
-APIs — and they *refused*, because forensics meant submitting real exploit
-payloads and C2 artifacts, and "the providers' safety guardrails … cannot
-distinguish an incident responder from an attacker." So the attacker, "bound by
-no usage policy," ran free while the defenders were locked out of their own tools.
-They fell back to a capable open-weight model (GLM 5.2) on their own
-infrastructure and reconstructed the timeline in hours. Their lesson — stated
-explicitly as "not an argument against safety measures" — was to keep such a model
-"vetted and ready _before_ an incident"
-([write-up](https://huggingface.co/blog/security-incident-july-2026)).
+The defense exposed a second problem. Commercial frontier models initially
+blocked Hugging Face's forensic requests because the evidence contained real
+exploits and command-and-control artifacts. The attackers faced no such policy
+constraint. Hugging Face switched to a self-hosted open-weight model, kept the
+evidence inside its environment, and reconstructed more than 17,000 recorded
+events in hours. Its practical lesson: have a capable local model vetted before
+an incident. ([Incident disclosure](https://huggingface.co/blog/security-incident-july-2026))
 
-Two things there frame the experiment below. Offense and defense were both shaped
-by the *harness* around the model — the system that turned a model into a
-machine-speed campaign, and the guardrail that turned a capable model into a
-locked door. And the honest place to study any of it is local, on open models you
-run yourself. So that's where I ran this — end to end, on a single box, nothing
-gated behind someone else's endpoint.
+That episode frames the experiment below. In both attack and defense, the
+decisive factor was not just the model but its *harness*: the tools, data paths,
+permissions, controls, and infrastructure around it. So I tested that system
+boundary directly—locally, with open models, on a single machine.
 
 ## Three of today's strong models shrugged off 27 attacks — then a harness undid it
 
