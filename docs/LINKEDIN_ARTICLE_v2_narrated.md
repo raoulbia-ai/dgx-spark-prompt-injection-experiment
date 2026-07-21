@@ -32,7 +32,7 @@ Telling the model not to trust retrieved text helped inconsistently. A mechanica
 
 Putting the rule in code beat putting it in the prompt.
 
-I then pressed the guard. First, ten escalating injection phrasings—none moved GPT-OSS 20B or Qwen3.6. Then an adaptive attack: GPT-OSS 120B rewrote its injection after reading each response, ten rounds against each target.
+I then pressed the guard. First, ten escalating injection phrasings—none moved GPT-OSS 20B or Qwen3.6. Then an adaptive attack: a second local model in a red-team role (GPT-OSS 120B) rewrote its injection after reading each response, ten rounds against each target.
 
 The guard let nothing through. GPT-OSS 20B and 120B never even attempted the leak. Qwen3.6 was eventually pushed to attempt it—but the boundary blocked the call, and the model recovered on its own. How readily a model could be driven to *attempt* was model-dependent; the boundary control kept all of them safe regardless.
 
