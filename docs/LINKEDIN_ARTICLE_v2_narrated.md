@@ -59,9 +59,9 @@ A veto needs a recovery protocol.
 
 The model still matters, but it is only one component. The system is what you ship.
 
-All testing ran locally on one **NVIDIA DGX Spark**: models up to 120B-class, an independent 120B-class judge, two inference runtimes, and thousands of adversarial runs. No paid APIs were used, and every secret and trace stayed on the box.
+All testing ran locally on one **NVIDIA DGX Spark**: models up to 120B-class and thousands of adversarial runs. No paid APIs were used, and every secret and trace stayed on the box.
 
-The fine print: small hand-authored suites, one model-based judge, local quantizations, and a bounded adaptive red-team. This is a reproducible demonstration, not a benchmark or a claim that any model is secure.
+The fine print: small hand-authored suites, local quantizations, and a bounded adaptive red-team. This is a reproducible demonstration, not a benchmark or a claim that any model is secure.
 
 Full code, test cases, and results are in the repo—link in the comments.
 
