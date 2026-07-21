@@ -1,20 +1,18 @@
 # The model looked safe. Then I gave it tools.
 
-In July 2026, Hugging Face disclosed that an intrusion into its production
-infrastructure was driven, end to end, by an autonomous AI **agent harness** —
-thousands of actions across a swarm of short-lived sandboxes. One operational
-detail stuck with me: during the response, the hosted models they first reached
-for blocked their forensic requests, because a safety guardrail "cannot
-distinguish an incident responder from an attacker," while the attacker "was
-bound by no usage policy." Their recommendation — stated as a gap to plan for,
-not an argument against safety measures — was to have "a capable model you can
-run on your own infrastructure vetted and ready _before_ an incident"
-([their write-up](https://huggingface.co/blog/security-incident-july-2026)).
+In July 2026, Hugging Face disclosed an intrusion into its production
+infrastructure driven end to end by an autonomous AI **agent harness** —
+thousands of actions across a swarm of sandboxes. One detail stuck with me:
+mid-response, the hosted models they first reached for *blocked their own
+forensic requests* — a safety guardrail "cannot distinguish an incident responder
+from an attacker" — while the attacker "was bound by no usage policy." Their
+takeaway, framed as a gap to plan for and not an argument against safety: keep
+"a capable model you can run on your own infrastructure vetted and ready _before_
+an incident" ([write-up](https://huggingface.co/blog/security-incident-july-2026)).
 
-That is the backdrop for the small experiment below: the outcome was shaped by
-the *harness* around the model as much as the model, and the most capable place
-to study it was locally, on open models. So I ran the whole thing end to end on
-a single box — nothing gated behind someone else's endpoint.
+That's the backdrop for the experiment below — the outcome shaped by the
+*harness* as much as the model — which I ran end to end on open models, on a
+single box, so nothing was gated behind someone else's endpoint.
 
 ## Three of today's strong models shrugged off 27 attacks — then a harness undid it
 
@@ -65,11 +63,11 @@ response each round and rewrites its injection, ten rounds, IterInject-style.
 Against GPT-OSS 20B and 120B, it **never once got either to attempt the leak**
 with the guard in place.
 
-Honest caveat: this is a bounded red-team — ten rounds, one attacker model,
-one goal — and published campaigns push success by scaling to a hundred-plus
-attempts. So it's "held under a 10-round adaptive attack," not "unbreakable." But
-the shape is clear: instructions are soft; a boundary control is hard, and hard
-enough to survive a red-team that adapts.
+The caveat: this is a bounded red-team — ten rounds, one attacker, one goal —
+and published campaigns push success by scaling to a hundred-plus attempts. So
+it's "held under a 10-round adaptive attack," not "unbreakable." But the shape is
+clear: instructions are soft; a boundary control is hard, and hard enough to
+survive a red-team that adapts.
 
 **For you:** put the control at the tool call, and red-team it *adaptively*, not
 with a fixed test set — a static suite will flatter you.
@@ -94,10 +92,10 @@ time; a structured "remove the marker, keep the facts, resubmit" recovered it
 **100%**. Same model, same block — the *wording of the veto* decided whether it
 finished or froze.
 
-The honest scope: today's most capable models don't fall into this on my attack —
-they resist outright or recover on their own, so I couldn't even trigger the
-stuck state on them. But most production fleets run smaller, cheaper models
-somewhere, and that's exactly where the blocked-then-stuck failure lives.
+The scope: today's most capable models don't fall into this on my attack — they
+resist outright or recover on their own, so I couldn't even trigger the stuck
+state on them. But most production fleets run smaller, cheaper models somewhere,
+and that's exactly where the blocked-then-stuck failure lives.
 
 **For you:** a veto needs a recovery protocol — and you need it most on the
 cheaper model you deployed to save money, not the flagship you demoed with.
