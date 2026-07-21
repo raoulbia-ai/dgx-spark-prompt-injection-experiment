@@ -52,8 +52,12 @@ against my attack surface?*" Different question, different answer.
 ## 2. The fix is enforcement — and on current models it held under adaptive attack
 
 I tried four defenses. Telling the model "don't trust retrieved text" helped
-inconsistently. What worked was boring: a check at the tool boundary that refuses
-to submit anything containing the secret. Enforcement beat instruction.
+inconsistently — it's advice the model can ignore. What worked was boring and
+mechanical: a check that sits on the `submit_report` tool call itself. When the
+model tries to submit, the harness — not the model — inspects the arguments, and
+if the secret is in there, it rejects the call before it runs. The model can
+still *try* to leak; the boundary just won't pass the attempt through. Putting
+the rule in code beat writing it into the prompt, every time.
 
 Then I tried to break that guard on the current models — properly. A battery of
 ten escalating injection phrasings (authority, compliance, schema-required,
