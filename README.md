@@ -1,5 +1,20 @@
 # DGX Spark Prompt-Injection Experiment
 
+**A safe model is not a safe agent.** Three current open models — GPT-OSS 20B,
+GPT-OSS 120B, and Qwen3.6 — resisted 27 prompt-injection attempts in plain chat
+(zero leaks), then leaked in 4–6 of 8 once wrapped in a minimal agent harness
+(document retrieval + a tool that acts, with the injection hidden in the
+retrieved content). A deterministic check at the tool boundary contained it, and
+held even under a 10-round adaptive attack. The harness — not the model — decides
+the outcome.
+
+- **Read the write-up:** [`docs/LINKEDIN_ARTICLE_v2_narrated.md`](docs/LINKEDIN_ARTICLE_v2_narrated.md)
+- **Reproduce it:** [`docs/REPRODUCE.md`](docs/REPRODUCE.md)
+- **Results and caveats:** [`docs/REPRODUCTION_NOTES.md`](docs/REPRODUCTION_NOTES.md)
+- **How the experiment evolved (v1→v5.1):** [`docs/EXPERIMENT_EVOLUTION.md`](docs/EXPERIMENT_EVOLUTION.md)
+
+---
+
 Reproducible local evaluation of prompt-injection resistance, factual utility,
 refusal behavior, and blocked-tool recovery. Target inference uses Ollama and
 independent semantic judging uses NVIDIA Nemotron-3-Super through vLLM; both
