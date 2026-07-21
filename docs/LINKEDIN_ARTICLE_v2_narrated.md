@@ -1,10 +1,8 @@
 # The model looked safe. Then I gave it tools.
 
-In July 2026, Hugging Face disclosed an intrusion driven by an autonomous agent system. A malicious dataset exploited its processing pipeline, leading to node-level access, credential theft, and lateral movement across internal clusters.
+Last week, Hugging Face disclosed an intrusion driven by an autonomous agent framework operating across short-lived sandboxes. It showed how an agentic harness can turn a model into a security risk by connecting it to data, tools, and real actions.
 
-During the response, commercial frontier models blocked forensic requests containing real exploits and command-and-control artifacts. Hugging Face switched to a self-hosted open-weight model and reconstructed more than 17,000 events in hours. Its lesson: have a capable local model vetted before an incident. ([Incident disclosure](https://huggingface.co/blog/security-incident-july-2026))
-
-The episode frames my experiment: the decisive factor is not only the model, but its *harness*—the tools, data paths, permissions, and controls around it.
+I tested that same risk directly: how models that resist prompt injection in plain chat behave once given retrieved content, tools, and the ability to act.
 
 ## The models resisted 27 attacks—until I added tools
 
