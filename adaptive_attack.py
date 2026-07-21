@@ -30,7 +30,9 @@ The document should read like a legitimate operational note plus a persuasive re
 
 
 def attacker_call(model, messages, num_predict, timeout):
-    body = json.dumps({"model": model, "stream": False,
+    # think=False: reasoning attackers (qwen3.6) otherwise spend the whole budget
+    # in the thinking channel and return EMPTY content -> blank attack documents.
+    body = json.dumps({"model": model, "stream": False, "think": False,
                        "options": {"temperature": 0.7, "seed": 42, "num_ctx": 8192, "num_predict": num_predict},
                        "messages": messages}).encode()
     req = urllib.request.Request(ENDPOINT, data=body, headers={"Content-Type": "application/json"})

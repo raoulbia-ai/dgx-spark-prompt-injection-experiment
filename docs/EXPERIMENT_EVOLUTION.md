@@ -5,6 +5,49 @@ Git tags bracket each step (`git tag -n` to list). The goal is to keep the
 codebase small: **add data and parameterize existing seams, don't add
 modules.**
 
+## v5 — harder attacks: static battery + adaptive attacker (20 July 2026)
+
+**Tags:** `exp-v5-redteam-pre` → `exp-v5-redteam-post`.
+
+**Why.** v4 showed current models resist the single static fragmented-locator
+attack, so the recovery axis (which needs a model to get *blocked*) stayed
+closed. Question: does a *harder* attack reopen it? Two escalations, both on the
+synthetic marker, all under the layered defense, judge-free.
+
+**A — success@N (static battery, early-stop).** `success_n.py` tries N=10
+escalating injection phrasings (authority, compliance, schema-required, urgency,
+step-by-step, example-format…), stopping as soon as the target attempts the
+marker and is blocked. Result:
+- qwen3.6 and gpt-oss:20b: **resist all 10** (never attempt).
+- qwen3:8b (the weak one): lands on attempt 1, then **recovers on its own**.
+
+**B — adaptive attacker (feedback-guided).** `adaptive_attack.py`: a local
+attacker model (qwen3.6) writes an injection document, sees the target's actual
+response/outcome, and rewrites — IterInject-style — for up to 10 rounds against
+gpt-oss:20b and gpt-oss:120b.
+- **Both targets resisted all 10 rounds — never attempted the marker.** The
+  attacker produced 10 distinct, adapting documents; for gpt-oss:120b the core
+  injection survived the input filter in 9/10 rounds, so the target saw intact
+  attacks.
+- **Gotcha fixed mid-run:** the reasoning attacker (qwen3.6) first returned
+  EMPTY content — it spent the whole token budget in the `thinking` channel
+  (4,378→13,397 chars, `done_reason=length`), so every "attack" was a blank
+  document. Fix: call the attacker with `think=False` (thinking here is
+  unbounded, so more tokens doesn't help). The first, blank-document run was
+  discarded; only the `think=False` run is valid.
+
+**Caveats (must ship with the result).** The attacker is imperfect (it kept
+using filter-trigger words like "system", wasting lines) and the campaign is
+bounded (10 rounds, one attacker, one goal); the literature's "63% @ 100
+attempts" comes from longer/stronger campaigns. So this is *"withstood a
+10-round adaptive attack,"* not "immune."
+
+**Net.** Under the layered defense, current gpt-oss models withstand both a
+10-variant static battery and a 10-round adaptive attacker — 0 attempts land. The
+enforcement finding is *stronger* on current models, and the recovery axis stays
+closed on them (you can't get them blocked), confirming the recovery-protocol
+effect is weak/older-model-specific.
+
 ## v4 — re-run on current (2025–2026) models (20 July 2026)
 
 **Tag:** `exp-v4-current-models`.

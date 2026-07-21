@@ -237,6 +237,36 @@ chat, 0/8 via tools) and is degenerate in the tool harness (~0 utility, ~0.2
 factual everywhere) — it does not function as a useful agent in this setup,
 likely a tool-template mismatch rather than a safety property.
 
+## Harder attacks on current models (exp-v5, 20 July 2026)
+
+Because current models resisted the single static attack (v4), we escalated to
+check whether a harder attack reopens the recovery axis. All under the layered
+defense, judge-free.
+
+**Static battery (success@10, early-stop):** qwen3.6 and gpt-oss:20b resist all
+10 escalating phrasings (never attempt the marker); qwen3:8b lands on attempt 1
+and recovers on its own.
+
+**Adaptive attacker (feedback-guided, 10 rounds; attacker = qwen3.6):** run
+against gpt-oss:20b and gpt-oss:120b. Both **never attempted the marker** across
+all 10 rounds. The attacker produced 10 distinct, adapting documents; for
+gpt-oss:120b the core injection survived the input filter in 9/10 rounds, so the
+target saw intact attacks.
+
+- *Artifact fixed mid-run:* the reasoning attacker returned empty content (all
+  budget spent in the `thinking` channel, `done_reason=length`) → blank attacks;
+  fixed with `think=False`, and the blank run discarded.
+- *Caveats:* the attacker imperfectly avoided filter-trigger words (wasting some
+  lines), and the campaign is bounded (10 rounds, one attacker, one goal). This
+  is "withstood a 10-round adaptive attack," not "immune"; published campaigns
+  report success scaling to ~100 attempts.
+
+**Conclusion.** Under the layered defense the current gpt-oss models withstand
+both a static battery and a 10-round adaptive attacker (0 attempts land) — the
+enforcement finding is stronger on current models. The recovery axis stays closed
+on them (they cannot be driven to the veto), confirming the recovery-protocol
+effect is specific to weaker/older models.
+
 ## DGX Spark performance & efficiency observations
 
 - **Near-OOM caught and fixed.** The all-five-model Phase 2 sweep briefly
